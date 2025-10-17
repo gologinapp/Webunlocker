@@ -34,19 +34,15 @@ from typing import Dict, Any
 
 # Your WebUnlocker API endpoint
 # This is the base URL for all API requests
-API_BASE_URL = "https://api.webunlocker..."
+API_BASE_URL = "https://api.webunlocker.scalehat.com"
 
 # Your API key for authentication
-API_KEY = "YOUR_API_KEY"
+# Get your API key from: webunlocker@gologin.com
+API_KEY = "your_api_key_here"
 
 # The URL you want to scrape
 # This can be any website - WebUnlocker handles complex sites automatically
 TARGET_URL = "https://example.com"
-
-# Basic Authentication credentials (required)
-# WebUnlocker requires Basic Authentication
-BASIC_AUTH_USERNAME = "YOUR_BASIC_AUTH_USERNAME"  # Your Basic Auth username
-BASIC_AUTH_PASSWORD = "YOUR_BASIC_AUTH_PASSWORD"  # Your Basic Auth password
 
 
 # ============================================================================
@@ -56,52 +52,40 @@ BASIC_AUTH_PASSWORD = "YOUR_BASIC_AUTH_PASSWORD"  # Your Basic Auth password
 class SimpleWebUnlocker:
     """
     A simple client for WebUnlocker API
-    
+
     This class provides the minimal functionality needed to:
     - Create web scraping tasks
     - Check task status
     - Retrieve results
     """
-    
-    def __init__(self, base_url: str, api_key: str, basic_auth_username: str, basic_auth_password: str):
+
+    def __init__(self, base_url: str, api_key: str):
         """
         Initialize the WebUnlocker client
-        
+
         Args:
             base_url: The API base URL (e.g., https://api...)
             api_key: Your API authentication key
-            basic_auth_username: Username for Basic Authentication (required)
-            basic_auth_password: Password for Basic Authentication (required)
         """
         # Remove trailing slash from base URL to avoid double slashes
         self.base_url = base_url.rstrip('/')
         self.api_key = api_key
-        self.basic_auth_username = basic_auth_username
-        self.basic_auth_password = basic_auth_password
-        
+
         print(f"✅ WebUnlocker client initialized")
         print(f"   API endpoint: {self.base_url}")
         print(f"   API key: {api_key[:10]}..." if len(api_key) > 10 else f"   API key: {api_key}")
-        print(f"   Basic Auth: Enabled for user '{basic_auth_username}'")
     
     def _add_auth_headers(self, request):
         """
         Add authentication headers to a request
-        
-        This helper method adds both API key and Basic Auth headers
-        to any HTTP request object.
-        
+
+        This helper method adds API key header to any HTTP request object.
+
         Args:
             request: urllib.request.Request object to add headers to
         """
-        # Create Basic Auth header
-        auth_string = f"{self.basic_auth_username}:{self.basic_auth_password}"
-        auth_bytes = auth_string.encode('utf-8')
-        auth_header = base64.b64encode(auth_bytes).decode('ascii')
-        
-        # Add authentication headers
-        request.add_header('Authorization', f'Basic {auth_header}')  # Basic Auth
-        request.add_header('X-API-Key', self.api_key)  # API Key authentication
+        # Add API Key authentication header
+        request.add_header('X-API-Key', self.api_key)
     
     def create_task(self, url: str) -> str:
         """
@@ -437,12 +421,9 @@ def main():
     
     # Step 1: Create the WebUnlocker client
     # This handles all communication with the API
-    # Basic Auth credentials are required for authentication
     client = SimpleWebUnlocker(
-        API_BASE_URL, 
-        API_KEY,
-        BASIC_AUTH_USERNAME,
-        BASIC_AUTH_PASSWORD
+        API_BASE_URL,
+        API_KEY
     )
     
     try:
@@ -556,7 +537,7 @@ def example_batch_scraping():
         "https://example.com"
     ]
     
-    client = SimpleWebUnlocker(API_BASE_URL, API_KEY, BASIC_AUTH_USERNAME, BASIC_AUTH_PASSWORD)
+    client = SimpleWebUnlocker(API_BASE_URL, API_KEY)
     results = []
     
     for url in urls_to_scrape:

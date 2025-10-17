@@ -8,25 +8,19 @@ No external dependencies required!
 
 import json
 import time
-import base64
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 # === CONFIGURATION ===
-API_URL = "https://api.webunlocker....."
+API_URL = "https://api.webunlocker.gologin.com/api/parsing/v1"
 API_KEY = "YOUR_API_KEY"
-BASIC_AUTH = "YOUR_USERNAME:YOUR_PASSWORD"  # username:password
 
 
 # === HELPER FUNCTION ===
 def make_request(method, path, data=None):
     """Make an API request with authentication"""
-    # Create auth header
-    auth_header = "Basic " + base64.b64encode(BASIC_AUTH.encode()).decode()
-    
     # Setup request
     req = Request(f"{API_URL}{path}", method=method)
-    req.add_header("Authorization", auth_header)
     req.add_header("X-API-Key", API_KEY)
     
     if data:
@@ -82,7 +76,6 @@ def main():
     # 4. DOWNLOAD HTML (optional) - Get the actual HTML content
     print("\n4️⃣  Downloading HTML...")
     req = Request(f"{API_URL}/results/{task_id}/html")
-    req.add_header("Authorization", "Basic " + base64.b64encode(BASIC_AUTH.encode()).decode())
     req.add_header("X-API-Key", API_KEY)
     
     with urlopen(req) as response:

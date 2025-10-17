@@ -41,19 +41,15 @@ import { URL } from 'url';
 
 // Your WebUnlocker API endpoint
 // This is the base URL for all API requests
-const API_BASE_URL = 'https://api.webunlocker....';
+const API_BASE_URL = 'https://api.webunlocker.scalehat.com';
 
 // Your API key for authentication
-const API_KEY = 'YOUR_API_KEY';
+// Get your API key from: webunlocker@gologin.com
+const API_KEY = 'your_api_key_here';
 
 // The URL you want to scrape
 // This can be any website - WebUnlocker handles complex sites automatically
-const TARGET_URL = 'https://example.com/';
-
-// Basic Authentication credentials (required)
-// WebUnlocker requires Basic Authentication
-const BASIC_AUTH_USERNAME = 'YOUR_USERNAME'; // Your Basic Auth username
-const BASIC_AUTH_PASSWORD = 'YOUR_PASSWORD'; // Your Basic Auth password
+const TARGET_URL = 'https://example.com';
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -88,45 +84,28 @@ interface ResultResponse {
 class SimpleWebUnlocker {
     private baseUrl: string;
     private apiKey: string;
-    private basicAuthUsername: string;
-    private basicAuthPassword: string;
-    private basicAuthHeader: string;
 
     /**
      * Initialize the WebUnlocker client
-     * 
+     *
      * @param baseUrl - The API base URL (e.g., https://api...)
      * @param apiKey - Your API authentication key
-     * @param basicAuthUsername - Username for Basic Authentication (required)
-     * @param basicAuthPassword - Password for Basic Authentication (required)
      */
-    constructor(
-        baseUrl: string,
-        apiKey: string,
-        basicAuthUsername: string,
-        basicAuthPassword: string
-    ) {
+    constructor(baseUrl: string, apiKey: string) {
         // Remove trailing slash from base URL to avoid double slashes
         this.baseUrl = baseUrl.replace(/\/$/, '');
         this.apiKey = apiKey;
-        this.basicAuthUsername = basicAuthUsername;
-        this.basicAuthPassword = basicAuthPassword;
-        
-        // Create Basic Auth header
-        const authString = `${basicAuthUsername}:${basicAuthPassword}`;
-        this.basicAuthHeader = 'Basic ' + Buffer.from(authString).toString('base64');
-        
+
         console.log('✅ WebUnlocker client initialized');
         console.log(`   API endpoint: ${this.baseUrl}`);
         console.log(`   API key: ${apiKey.length > 10 ? apiKey.substring(0, 10) + '...' : apiKey}`);
-        console.log(`   Basic Auth: Enabled for user '${basicAuthUsername}'`);
     }
 
     /**
      * Make an HTTP request to the API
-     * 
+     *
      * This helper method handles all HTTP communication with the API
-     * 
+     *
      * @param method - HTTP method (GET, POST, etc.)
      * @param path - API endpoint path
      * @param data - Optional data to send in request body
@@ -135,14 +114,13 @@ class SimpleWebUnlocker {
     private makeRequest<T>(method: string, path: string, data?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             const url = new URL(path, this.baseUrl);
-            
+
             const options = {
                 hostname: url.hostname,
                 port: url.port || 443,
                 path: url.pathname + url.search,
                 method: method,
                 headers: {
-                    'Authorization': this.basicAuthHeader,
                     'X-API-Key': this.apiKey,
                     'Content-Type': 'application/json'
                 }
@@ -183,21 +161,20 @@ class SimpleWebUnlocker {
 
     /**
      * Make an HTTP request that returns binary data
-     * 
+     *
      * @param path - API endpoint path
      * @returns Promise with the binary response data
      */
     private makeRequestBinary(path: string): Promise<Buffer> {
         return new Promise((resolve, reject) => {
             const url = new URL(path, this.baseUrl);
-            
+
             const options = {
                 hostname: url.hostname,
                 port: url.port || 443,
                 path: url.pathname + url.search,
                 method: 'GET',
                 headers: {
-                    'Authorization': this.basicAuthHeader,
                     'X-API-Key': this.apiKey
                 }
             };
@@ -449,12 +426,9 @@ async function main() {
     
     // Step 1: Create the WebUnlocker client
     // This handles all communication with the API
-    // Basic Auth credentials are required for authentication
     const client = new SimpleWebUnlocker(
         API_BASE_URL,
-        API_KEY,
-        BASIC_AUTH_USERNAME,
-        BASIC_AUTH_PASSWORD
+        API_KEY
     );
     
     try {
